@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R.M. Hardware and Sanitary</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#1a1a1a;color:#fff}
+header{text-align:center;padding:15px 0;background:#000}
+h1{font-size:2.5rem;color:#ffcc00;margin:0}
+header p{margin:5px 0;color:#ccc}
+main{display:flex;flex-wrap:wrap;padding:15px}
+.products{flex:3;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:15px}
+.product{background:#2a2a2a;padding:10px;border-radius:8px;text-align:center;transition:.3s}
+.product:hover{transform:scale(1.05);box-shadow:0 0 10px #ffcc00}
+.product img{width:100%;height:140px;object-fit:cover;border-radius:8px}
+.cart{flex:2;background:#111;padding:15px;border-radius:8px;margin-left:15px}
+button{background:#ff6600;border:none;padding:8px 12px;border-radius:5px;color:#fff;cursor:pointer}
+button:hover{background:#ff8800}
+.map{margin-top:20px}
+iframe{width:100%;height:160px;border:0;border-radius:8px}
+@media(max-width:768px){
+    main{flex-direction:column}
+    .cart{margin-left:0;margin-top:15px}
+}
+</style>
+</head>
+<body>
+<header>
+    <h1>R.M. Hardware and Sanitary</h1>
+    <p><b>Proprietor:</b> Reetesh Ranjan • 📞 <a href="tel:+919334925202" style="color:#4cafef">+91 9334925202</a></p>
+    <p>Quality that makes your ghar proud • Everything that your home needs</p>
+</header>
+
+<main>
+<div class="products" id="product-list"></div>
+
+<div class="cart">
+    <h2>🛒 Cart</h2>
+    <div id="cart-items">Cart is empty.</div>
+    <p>Subtotal: ₹<span id="subtotal">0</span></p>
+    <p>Discount: ₹<span id="discount">0</span></p>
+    <h3>Total: ₹<span id="total">0</span></h3>
+    <input id="coupon" placeholder="Enter coupon e.g. RM10">
+    <button onclick="applyCoupon()">Apply</button>
+    <button onclick="clearCart()">Clear</button>
+    <button onclick="placeOrder()">Place Order</button>
+</div>
+</main>
+
+<div class="map">
+<iframe src="https://maps.app.goo.gl/whdWSft7PefD67os5"></iframe>
+</div>
+   <!-- QR Code Payment Section -->
+    <div style="margin-top:15px; background:#1c1c1c; padding:10px; border-radius:8px; text-align:center;">
+        <img src="309.jpg" alt="UPI QR Code" style="width:120px; height:120px; border-radius:8px; margin-bottom:8px;">
+        <p style="color:#ccc; font-size:14px; margin:0;">You may pay using this QR code</p>
+    </div>
+</div>
+
+
+
+
+<script>
+const PRODUCTS=[
+ {id:1,name:"Premium Brass Tap",price:1200,img:"https://www.howdens.com/ie/-/media/howdens/assets/clh_asset_products/clh_asset_levela_108418/clh_asset_levelb_110187/clh_asset_levelc_194165/ass_25488946.jpg"},
+ {id:2,name:"Ceramic Wash Basin",price:3500,img:"https://m.media-amazon.com/images/I/81h3xcCvCLL._SL1500_.jpg"},
+ {id:3,name:"PVC Pipe (3m)",price:250,img:"https://m.media-amazon.com/images/I/81h3xcCvCLL._SL1500_.jpg"},
+ {id:4,name:"Tile Adhesive (20kg)",price:680,img:"https://sdtimber.co.uk/wp-content/uploads/2022/05/tile-adhesive-grout.jpg.pagespeed.ce.l99Ri-pRcV.jpg"},
+ {id:5,name:"Bathroom Mixer",price:2200,img:"https://via.placeholder.cohttps://m.media-amazon.com/images/I/81h3xcCvCLL._SL1500_.jpgm/200"},
+ {id:6,name:"SS Bolts (pack)",price:120,img:"https://via.placeholhttps://m.media-amazon.com/images/I/81h3xcCvCLL._SL1500_.jpgder.com/200"},
+ {id:7,name:"Shower Set",price:1500,img:"https://via.placeholder.chttps://m.media-amazon.com/images/I/81h3xcCvCLL._SL1500_.jpgom/200"},
+ {id:8,name:"Kitchen Sink",price:4000,img:"https://via.placeholderhttps://m.media-amazon.com/images/I/81h3xcCvCLL._SL1500_.jpg.com/200"}
+];
+let cart=[];
+function renderProducts(){
+ document.getElementById('product-list').innerHTML=PRODUCTS.map(p=>`
+  <div class="product">
+   <img src="${p.img}" alt="${p.name}">
+   <h4>${p.name}</h4>
+   <p>₹${p.price}</p>
+   <button onclick="addToCart(${p.id})">Add to Cart</button>
+  </div>`).join('');
+}
+function addToCart(id){
+ let p=PRODUCTS.find(x=>x.id===id);
+ let item=cart.find(x=>x.id===id);
+ if(item)item.qty++;else cart.push({...p,qty:1});
+ renderCart();
+}
+function renderCart(){
+ if(!cart.length)return document.getElementById('cart-items').innerHTML="Cart is empty.";
+ document.getElementById('cart-items').innerHTML=cart.map(i=>`
+  <p>${i.name} x${i.qty} - ₹${i.price*i.qty}</p>`).join('');
+ let sub=cart.reduce((a,b)=>a+b.price*b.qty,0);
+ document.getElementById('subtotal').innerText=sub;
+ updateTotal();
+}
+function applyCoupon(){
+ let code=document.getElementById('coupon').value.trim();
+ if(code==="RM10")discount=10;else discount=0;
+ updateTotal();
+}
+let discount=0;
+function updateTotal(){
+ let sub=+document.getElementById('subtotal').innerText;
+ document.getElementById('discount').innerText=discount;
+ document.getElementById('total').innerText=sub-discount;
+}
+function clearCart(){cart=[];renderCart();}
+function placeOrder(){
+ let msg="New Order:\n"+cart.map(i=>`${i.name} x${i.qty}`).join('\n')+
+ `\nTotal: ₹${document.getElementById('total').innerText}`;
+ window.open(`https://wa.me/919334925202?text=${encodeURIComponent(msg)}`);
+}
+renderProducts();
+</script>
+</body>
+</html>
